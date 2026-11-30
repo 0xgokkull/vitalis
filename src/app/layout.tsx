@@ -1,10 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Figtree } from 'next/font/google';
+import { Bangers, Bricolage_Grotesque, Cinzel, Figtree, Marcellus, Orbitron, Oswald, Pirata_One } from 'next/font/google';
 import './globals.css';
 import { Ambient } from '@/components/Ambient';
+import { ThemeArt } from '@/components/ThemeSwitch';
+import { themeScript } from '@/lib/themes';
 
 const bricolage = Bricolage_Grotesque({ variable: '--font-bricolage', subsets: ['latin'] });
 const figtree = Figtree({ variable: '--font-figtree', subsets: ['latin'] });
+// Character theme faces: declared but not preloaded, so a file downloads only when its theme shows it.
+const cinzel = Cinzel({ variable: '--font-cinzel', subsets: ['latin'], preload: false });
+const marcellus = Marcellus({ variable: '--font-marcellus', subsets: ['latin'], weight: '400', preload: false });
+const orbitron = Orbitron({ variable: '--font-orbitron', subsets: ['latin'], preload: false });
+const pirata = Pirata_One({ variable: '--font-pirata', subsets: ['latin'], weight: '400', preload: false });
+const oswald = Oswald({ variable: '--font-oswald', subsets: ['latin'], preload: false });
+const bangers = Bangers({ variable: '--font-bangers', subsets: ['latin'], weight: '400', preload: false });
+const fonts = [bricolage, figtree, cinzel, marcellus, orbitron, oswald, pirata, bangers].map((f) => f.variable).join(' ');
 
 const description =
   'Vitalis turns your Fitbit band data into one 24-hour view of your sleep, heart and movement, with a coach that answers from your own numbers.';
@@ -43,17 +53,15 @@ export const viewport: Viewport = {
   ],
 };
 
-// Runs before paint so the saved theme applies without a flash.
-const themeScript = `(function(){try{var t=localStorage.getItem('theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${figtree.variable}`} suppressHydrationWarning>
+    <html lang="en" className={fonts} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-screen">
         <Ambient />
+        <ThemeArt />
         {children}
       </body>
     </html>

@@ -53,7 +53,7 @@ export function AccountMenu({ email, name }: { email: string; name: string | nul
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Account: ${name ?? email}`}
-        className="w-10 h-10 rounded-full bg-sleep text-white font-display font-semibold grid place-items-center uppercase hover:opacity-90 transition-opacity"
+        className="w-10 h-10 rounded-full bg-sleep text-on-sleep font-display font-semibold grid place-items-center uppercase hover:opacity-90 transition-opacity"
       >
         {(name ?? email)[0]}
       </button>
@@ -89,7 +89,7 @@ export function AccountMenu({ email, name }: { email: string; name: string | nul
                   This removes the app’s access to your Google health data and deletes your saved connection. You can connect again any time.
                 </p>
                 <div className="mt-3 flex gap-2">
-                  <button onClick={() => run('disconnect')} disabled={!!busy} className="h-9 px-4 rounded-full bg-heart text-white text-sm font-semibold whitespace-nowrap disabled:opacity-60">
+                  <button onClick={() => run('disconnect')} disabled={!!busy} className="h-9 px-4 rounded-full bg-heart text-on-heart text-sm font-semibold whitespace-nowrap disabled:opacity-60">
                     {busy === 'disconnect' ? 'Disconnecting…' : 'Disconnect'}
                   </button>
                   <button onClick={() => setConfirming(false)} className="h-9 px-4 rounded-full bg-surface-2 text-sm text-ink whitespace-nowrap">
