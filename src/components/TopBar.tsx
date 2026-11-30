@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { DashboardData } from '../types/dashboard';
 import { ago } from '../lib/format';
-import { ThemeSwitch } from './ThemeSwitch';
+import { ThemeSwitch, useTheme } from './ThemeSwitch';
 import { AccountMenu } from './AccountMenu';
 import { Logo } from './Logo';
 
@@ -26,6 +26,7 @@ function Battery({ level }: { level?: number }) {
 
 export function TopBar({ data, loading, onRefresh }: Props) {
   const dev = data?.device;
+  const greeting = useTheme().theme?.greeting ?? 'Hi';
   // Re-render every minute so "synced 4 min ago" stays true.
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -44,7 +45,7 @@ export function TopBar({ data, loading, onRefresh }: Props) {
         <div className="leading-tight min-w-0">
           {data?.account?.name ? (
             <p className="font-display text-lg font-bold tracking-[-0.02em] text-ink truncate" title={data.account.name}>
-              Hi, {data.account.name.split(/\s+/)[0]}
+              {greeting}, {data.account.name.split(/\s+/)[0]}
             </p>
           ) : (
             <p className="font-display text-lg font-bold tracking-[-0.03em] text-ink">vitalis</p>
