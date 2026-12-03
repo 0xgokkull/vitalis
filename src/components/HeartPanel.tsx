@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Exercise, HrBucket, HrZone, SleepSummary } from '../types/dashboard';
-import { toMin } from '../lib/format';
+import { t12, toMin } from '../lib/format';
 
 interface Props {
   date: string;
@@ -65,7 +65,7 @@ export function HeartPanel({ date, data, zones, restingHr, sleep, exercises }: P
           <h2 className="font-display text-2xl font-semibold tracking-tight">Heart through the day</h2>
           <p className="mt-1 text-ink-2">
             {pts.length >= 12 && low && high
-              ? `Lowest ${low.min} bpm at ${low.time}, highest ${high.max} bpm at ${high.time}.`
+              ? `Lowest ${low.min} bpm at ${t12(low.time)}, highest ${high.max} bpm at ${t12(high.time)}.`
               : pts.length
                 ? `Only ${pts.length * 5} minutes recorded so far. The chart fills in as the band syncs through the day.`
                 : 'No heart rate recorded for this day.'}
@@ -74,7 +74,7 @@ export function HeartPanel({ date, data, zones, restingHr, sleep, exercises }: P
         <p className="text-sm text-muted min-h-5" aria-live="polite">
           {hover ? (
             <>
-              <span className="fig text-ink font-semibold">{hover.time}</span>, {hover.avg} bpm average (range {hover.min}–{hover.max})
+              <span className="fig text-ink font-semibold">{t12(hover.time)}</span>, {hover.avg} bpm average (range {hover.min}–{hover.max})
             </>
           ) : restingHr != null ? (
             `Resting rate ${restingHr} bpm`
@@ -153,7 +153,7 @@ export function HeartPanel({ date, data, zones, restingHr, sleep, exercises }: P
                   className={`absolute ${hr % 6 ? 'hidden sm:inline' : ''} ${hr === 0 ? '' : hr === 24 ? '-translate-x-full' : '-translate-x-1/2'}`}
                   style={{ left: `${(hr / 24) * 100}%` }}
                 >
-                  {String(hr % 24).padStart(2, '0')}:00
+                  {t12(`${hr % 24}:00`, true)}
                 </span>
               ))}
             </div>
@@ -176,24 +176,6 @@ export function HeartPanel({ date, data, zones, restingHr, sleep, exercises }: P
         ))}
       </div>
 
-      {exercises.length > 0 && (
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {exercises.map((e, i) => (
-            <li key={i} className="rounded-2xl bg-surface-2 p-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <div>
-                <p className="font-display font-semibold text-lg">{e.name}</p>
-                <p className="text-sm text-ink-2">
-                  {e.start}–{e.end}, {e.activeMinutes} minutes
-                </p>
-              </div>
-              <p className="text-sm text-ink-2 sm:text-right">
-                {e.avgHr != null && <>Average {e.avgHr} bpm<br /></>}
-                {[e.azm != null && `${e.azm} zone min`, e.kcal != null && `${e.kcal} kcal`].filter(Boolean).join(', ')}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
     </section>
   );
 }
