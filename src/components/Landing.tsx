@@ -73,7 +73,7 @@ function Dial() {
     transition: { pathLength: { delay, duration, ease: [0.65, 0, 0.35, 1] as const }, opacity: { delay, duration: 0.01 } },
   });
   return (
-    <svg viewBox="0 0 400 400" className="w-full max-w-[460px] mx-auto" aria-hidden>
+    <svg viewBox="0 0 400 400" className="w-full max-w-[280px] sm:max-w-[460px] mx-auto" aria-hidden>
       <circle cx={C} cy={C} r={160} fill="none" stroke="var(--surface)" strokeWidth={22} />
       <circle cx={C} cy={C} r={138} fill="none" stroke="var(--surface)" strokeWidth={7} />
       {Array.from({ length: 24 }, (_, h) => {
@@ -87,7 +87,7 @@ function Dial() {
       <motion.path d={arc(138, 255, 275)} fill="none" stroke="var(--move)" strokeWidth={7} strokeLinecap="round" {...draw(1.1, 0.4)} />
       <motion.path d={wave} fill="none" stroke="var(--heart)" strokeWidth={1.8} strokeLinejoin="round" {...draw(0.5, 1.6)} />
       <circle cx={C} cy={C} r={58} fill="var(--surface)" />
-      <motion.g initial={{ rotate: -40 }} animate={{ rotate: 0 }} transition={{ delay: 0.3, duration: 1.6, ease: [0.16, 1, 0.3, 1] }} style={{ transformOrigin: '200px 200px' }}>
+      <motion.g initial={{ rotate: -40 }} animate={{ rotate: 0 }} transition={{ delay: 0.3, duration: 1.6, ease: [0.16, 1, 0.3, 1] }} style={{ transformBox: 'view-box', transformOrigin: '200px 200px' }}>
         <line x1={C} y1={C - 58} x2={C} y2={C - 176} stroke="var(--ink)" strokeWidth={1.6} strokeLinecap="round" />
       </motion.g>
     </svg>
@@ -124,84 +124,80 @@ export function Landing({ notice }: { notice?: string }) {
           </motion.p>
         )}
 
-        <section className="grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-16 items-center py-10 lg:py-16">
+        <section className="grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-16 items-center py-4 lg:py-16">
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
             <h1 className="font-display font-bold text-ink leading-[0.95] tracking-[-0.035em] text-[clamp(2.5rem,5.2vw,4rem)] max-w-[13ch]">
               Your sleep, heart and movement around the clock.
             </h1>
-            <p className="mt-6 text-lg text-ink-2 leading-relaxed max-w-[34rem]">
-              Connect the Google account your Fitbit syncs to. Vitalis draws your whole day on one dial, shows how each night went, and gives you a coach who answers from your own numbers.
+            <p className="mt-4 text-lg text-ink-2 leading-relaxed max-w-[34rem]">
+              See last night’s sleep, your heart and your day on one dial, with a coach that answers from your own numbers.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
               <ConnectButton big />
               <span className="text-sm text-muted">Read-only. Nothing in your Fitbit account is changed.</span>
             </div>
           </motion.div>
-          <Dial />
+          <div className="order-first lg:order-none">
+            <Dial />
+            <p className="mt-3 flex justify-center gap-5 text-sm text-ink-2">
+              {[['var(--sleep)', 'Sleep'], ['var(--heart)', 'Heart'], ['var(--move)', 'Movement']].map(([c, t]) => (
+                <span key={t} className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ background: c }} />
+                  {t}
+                </span>
+              ))}
+            </p>
+          </div>
         </section>
 
-        <section className="grid lg:grid-cols-[1fr_1.15fr] gap-6">
-          <div className="panel p-6 sm:p-8">
-            <h2 className="font-display text-2xl font-semibold tracking-tight">Getting in takes a minute</h2>
-            <ol className="mt-6 space-y-5">
-              {[
-                ['Continue with Google', 'Pick the Google account your Fitbit app uses.'],
-                ['Tick every box', 'Google lists each kind of data separately. The dashboard needs all four to show your day properly.'],
-                ['You’re in', 'You land on today’s dial. After that it opens straight to your data.'],
-              ].map(([t, b], i) => (
-                <li key={t} className="flex gap-4">
-                  <span className="shrink-0 w-8 h-8 rounded-full bg-surface-2 grid place-items-center font-display font-semibold text-ink">{i + 1}</span>
-                  <div>
-                    <p className="font-semibold text-ink">{t}</p>
-                    <p className="text-ink-2 mt-0.5">{b}</p>
-                  </div>
+        <section className="panel p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-semibold tracking-tight">Getting in takes a minute</h2>
+          <ol className="mt-5 grid md:grid-cols-3 gap-5">
+            {[
+              ['Continue with Google', 'Use the account your Fitbit app uses.'],
+              ['Tick every box', 'Google asks for each kind of data separately. Allow all four.'],
+              ['You’re in', 'You land on today’s dial.'],
+            ].map(([t, b], i) => (
+              <li key={t} className="flex gap-4">
+                <span className="shrink-0 w-8 h-8 rounded-full bg-surface-2 grid place-items-center font-display font-semibold text-ink">{i + 1}</span>
+                <div>
+                  <p className="font-semibold text-ink">{t}</p>
+                  <p className="text-ink-2 mt-0.5">{b}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Data Google will ask you to allow, read-only">
+            {PERMISSIONS.map((p) => (
+              <li key={p.title} title={p.body} className="flex items-center gap-2 rounded-full bg-surface-2 px-3 py-1.5 text-sm text-ink">
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: p.color }} />
+                {p.title}
+              </li>
+            ))}
+          </ul>
+          <details className="mt-6 group">
+            <summary className="cursor-pointer font-semibold text-ink">How your data is handled</summary>
+            <ul className="mt-4 grid md:grid-cols-3 gap-5 text-ink-2 leading-relaxed">
+              {PERMISSIONS.map((p) => (
+                <li key={p.title}>
+                  <p className="font-semibold text-ink">{p.title}</p>
+                  {p.body}
                 </li>
               ))}
-            </ol>
-          </div>
-
-          <div className="panel p-6 sm:p-8">
-            <h2 className="font-display text-2xl font-semibold tracking-tight">What Google will ask you to allow</h2>
-            <p className="mt-1 text-ink-2">Read access only, to these four kinds of data.</p>
-            <ul className="mt-6 grid sm:grid-cols-2 gap-3">
-              {PERMISSIONS.map((p, i) => (
-                <motion.li
-                  key={p.title}
-                  className="rounded-2xl bg-surface-2 p-4"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 + i * 0.06 }}
-                >
-                  <p className="font-semibold text-ink flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full" style={{ background: p.color }} />
-                    {p.title}
-                  </p>
-                  <p className="mt-1 text-sm text-ink-2 leading-relaxed">{p.body}</p>
-                </motion.li>
-              ))}
+              <li>
+                <p className="font-semibold text-ink">Read when you look</p>
+                Your numbers are fetched from Google when you open the app. Only your Google connection is saved, so you stay signed in.
+              </li>
+              <li>
+                <p className="font-semibold text-ink">The coach</p>
+                When you ask a question, a summary of your daily figures goes to Groq to write the answer. Nothing else is sent, and nothing is sold or shared.
+              </li>
+              <li>
+                <p className="font-semibold text-ink">Leave any time</p>
+                Disconnect from the account menu. That revokes access at Google and deletes your saved connection.
+              </li>
             </ul>
-          </div>
-        </section>
-
-        <section className="panel p-6 sm:p-8 mt-6">
-          <h2 className="font-display text-2xl font-semibold tracking-tight">Your data stays yours</h2>
-          <ul className="mt-5 grid md:grid-cols-3 gap-6 text-ink-2 leading-relaxed">
-            <li>
-              <p className="font-semibold text-ink">Read when you look</p>
-              Your numbers are fetched from Google when you open the app. Only your Google connection is saved, so you stay signed in.
-            </li>
-            <li>
-              <p className="font-semibold text-ink">The coach</p>
-              When you ask a question, a summary of your daily figures goes to Groq to write the answer. Nothing else is sent, and nothing is sold or shared.
-            </li>
-            <li>
-              <p className="font-semibold text-ink">Leave any time</p>
-              Disconnect from the account menu. That revokes access at Google and deletes your saved connection.
-            </li>
-          </ul>
-          <div className="mt-8">
-            <ConnectButton />
-          </div>
+          </details>
         </section>
 
         <footer className="mt-10 text-[13px] text-muted">Not a medical device. For questions about your health, talk to a doctor.</footer>
