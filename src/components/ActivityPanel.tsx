@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { DashboardData } from '../types/dashboard';
-import { distance, dur } from '../lib/format';
+import { distance, dur, num } from '../lib/format';
 import { CountUp } from './CountUp';
 import { EXPLAIN } from './explain';
 
@@ -12,7 +12,7 @@ export function ActivityPanel({ data }: { data: DashboardData }) {
   const d = data.day;
   const avg = data.averages.steps;
   const isToday = data.date === data.today;
-  const fmtInt = useCallback((v: number) => Math.round(v).toLocaleString(), []);
+  const fmtInt = useCallback((v: number) => num(v), []);
   const stepsPct = d.steps != null && avg ? Math.min(d.steps / avg.value, 1.6) : null;
   const azm = d.azm;
   const zoneRange = (type: string) => {
@@ -39,9 +39,7 @@ export function ActivityPanel({ data }: { data: DashboardData }) {
               />
               <span className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-ink" style={{ left: `${(1 / 1.6) * 100}%` }} title="Your average" />
             </div>
-            <p className="mt-2 text-[13px] text-muted">
-              The mark is your average of {Math.round(avg.value).toLocaleString()} steps a day, over {avg.days} full days with the band.
-            </p>
+            <p className="mt-2 text-[13px] text-muted">Mark: your usual {num(avg.value)} a day</p>
           </div>
         )}
       </div>
@@ -67,9 +65,6 @@ export function ActivityPanel({ data }: { data: DashboardData }) {
               </p>
             </div>
           </div>
-          <p className="mt-3 text-[13px] leading-relaxed text-ink-2">
-            All the energy your body used {isToday ? 'so far today' : 'that day'}: breathing, thinking and digesting, plus moving. Most of it burns even at rest.
-          </p>
         </div>
       )}
 
@@ -98,14 +93,12 @@ export function ActivityPanel({ data }: { data: DashboardData }) {
             { name: 'Cardio', v: azm?.cardio ?? 0, type: 'VIGOROUS', color: 'var(--heart)', like: 'Like a jog or run' },
             { name: 'Peak', v: azm?.peak ?? 0, type: 'PEAK', color: 'var(--rem)', like: 'Like a sprint' },
           ].map((z) => (
-            <div key={z.name} className="rounded-2xl bg-surface-2 p-3">
+            <div key={z.name} className="rounded-2xl bg-surface-2 p-3" title={`${z.like}, ${zoneRange(z.type)}`}>
               <p className="text-[13px] text-ink-2 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full" style={{ background: z.color }} />
                 {z.name}
               </p>
               <p className="fig text-xl font-semibold mt-1">{z.v}</p>
-              <p className="mt-1 text-[12px] leading-snug text-ink-2">{z.like}</p>
-              <p className="text-[11px] text-muted">{zoneRange(z.type)}</p>
             </div>
           ))}
         </div>
