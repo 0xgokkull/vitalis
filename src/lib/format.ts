@@ -27,7 +27,7 @@ export function prettyDate(ymd: string, today: string) {
 
 // "Wednesday, 18 November"
 export function longDate(ymd: string) {
-  return new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-GB', {
+  return new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-IN', {
     weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
   });
 }
@@ -59,4 +59,30 @@ export function ago(iso: string, now = Date.now()) {
 
 // "18 Nov"
 export const shortDate = (ymd: string) =>
-  new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+// Vitalis's own readiness estimate (Google doesn't provide one): last night against your usual.
+// Each part is 75 at your average; HRV up / resting HR down / more sleep push it higher. 8 h of sleep = 100.
+export function readiness(
+  d: { hrv: number | null; restingHr: number | null; sleepMinutes: number | null },
+  avg: { hrv?: number; restingHr?: number }
+): number | null {
+  const clamp = (n: number) => Math.max(0, Math.min(100, n));
+  const parts = [
+    d.hrv != null && avg.hrv ? clamp(75 + 100 * (d.hrv / avg.hrv - 1)) : null,
+    d.restingHr != null && avg.restingHr ? clamp(75 + 100 * (avg.restingHr / d.restingHr - 1)) : null,
+    d.sleepMinutes != null ? clamp((d.sleepMinutes / 480) * 100) : null,
+  ].filter((p): p is number => p != null);
+  return parts.length ? Math.round(parts.reduce((s, p) => s + p, 0) / parts.length) : null;
+}
+
+// 12-hour clock, Indian style: "07:10" -> "7:10 am", "13:00" -> "1 pm" when short.
+export function t12(hhmm: string, short = false) {
+  const [h, m] = hhmm.split(':').map(Number);
+  const hh = h % 12 || 12;
+  const ap = h % 24 < 12 ? 'am' : 'pm';
+  return short && !m ? `${hh} ${ap}` : `${hh}:${String(m).padStart(2, '0')} ${ap}`;
+}
+
+// Indian digit grouping: 123456 -> "1,23,456".
+export const num = (n: number) => Math.round(n).toLocaleString('en-IN');
