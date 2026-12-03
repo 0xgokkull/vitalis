@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { DashboardData, SleepStageInterval } from '../types/dashboard';
-import { dur, toMin } from '../lib/format';
+import { t12, toMin } from '../lib/format';
 
 const S = 480;
 const C = S / 2;
@@ -91,7 +91,7 @@ export function BodyClock({ data, nowMin }: Props) {
   const focusStage = focus != null ? stages.find((s) => inRange(focus, s.a, s.b)) : undefined;
   const focusWork = focus != null ? workouts.find((w) => inRange(focus, w.a, w.b)) : undefined;
   const latest = hr.length ? hr[hr.length - 1] : null;
-  const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
+  const clock = (m: number) => t12(`${Math.floor(m / 60) % 24}:${Math.floor(m % 60)}`);
 
   const onMove = (e: React.PointerEvent) => {
     const r = svgRef.current?.getBoundingClientRect();
@@ -114,11 +114,11 @@ export function BodyClock({ data, nowMin }: Props) {
         };
 
   return (
-    <figure className="relative w-full max-w-[520px] mx-auto">
+    <figure className="relative w-full max-w-[320px] sm:max-w-[400px] lg:max-w-[420px] mx-auto">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${S} ${S}`}
-        className="w-full h-auto touch-pan-y select-none"
+        className="w-full h-auto overflow-visible touch-pan-y select-none"
         onPointerMove={onMove}
         onPointerDown={onMove}
         onPointerLeave={(e) => e.pointerType === 'mouse' && setHoverMin(null)} // a tap's readout stays until the next tap
@@ -141,7 +141,7 @@ export function BodyClock({ data, nowMin }: Props) {
               <line x1={x0} y1={y0} x2={x1} y2={y1} stroke={major ? 'var(--ink-2)' : 'var(--muted)'} strokeWidth={major ? 1.5 : 1} opacity={major ? 1 : 0.6} />
               {h % 3 === 0 && (
                 <text x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize={major ? 14 : 11} fill={major ? 'var(--ink-2)' : 'var(--muted)'} className="fig">
-                  {String(h).padStart(2, '0')}
+                  {h % 6 === 0 ? t12(`${h}:00`, true).replace(' ', '') : h % 12}
                 </text>
               )}
             </g>
@@ -216,7 +216,7 @@ export function BodyClock({ data, nowMin }: Props) {
                 {focusHr ? `${focusHr.avg} bpm` : latest && hoverMin == null ? `${latest.avg} bpm` : 'No reading'}
                 <br />
                 <span className="text-muted">
-                  {focusWork ? focusWork.name : focusStage ? STAGE_NAME[focusStage.stage] : !focusHr && latest && hoverMin == null ? `last at ${latest.time}` : hoverMin == null && nowMin != null ? 'Now' : ''}
+                  {focusWork ? focusWork.name : focusStage ? STAGE_NAME[focusStage.stage] : !focusHr && latest && hoverMin == null ? `last at ${t12(latest.time)}` : hoverMin == null && nowMin != null ? 'Now' : ''}
                 </span>
               </div>
             </>
@@ -241,7 +241,6 @@ export function BodyClock({ data, nowMin }: Props) {
           <span className="w-3 h-1.5 rounded-full bg-move" />
           Workout
         </span>
-        {day.sleep && <span className="text-muted">Asleep {dur(day.sleep.totalSleepMinutes)}</span>}
       </figcaption>
     </figure>
   );
