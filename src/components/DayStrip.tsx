@@ -27,14 +27,14 @@ export function DayStrip({ data, onDate }: { data: DashboardData; onDate: (d: st
       {data.trends.map((r) => {
         const active = r.date === data.date;
         const d = new Date(`${r.date}T00:00:00Z`);
-        const wd = r.date === data.today ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+        const wd = r.date === data.today ? 'Today' : d.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' });
         const frac = r.sleepMinutes ? Math.min(r.sleepMinutes / 540, 1) : 0;
         return (
           <button
             key={r.date}
             onClick={() => onDate(r.date)}
             aria-current={active ? 'date' : undefined}
-            aria-label={`${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}${r.sleepMinutes ? `, slept ${dur(r.sleepMinutes)}` : ''}`}
+            aria-label={`${d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}${r.sleepMinutes ? `, slept ${dur(r.sleepMinutes)}` : ''}`}
             className={`group relative shrink-0 w-[4.25rem] rounded-2xl pt-2.5 pb-2 flex flex-col items-center gap-1 transition-colors ${active ? 'text-bg' : 'text-ink-2 hover:text-ink hover:bg-surface'}`}
           >
             {active && <motion.span layoutId="day-pill" className="absolute inset-0 rounded-2xl bg-ink" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
