@@ -5,6 +5,8 @@ import { MotionConfig, motion } from 'motion/react';
 import type { DashboardData } from '../types/dashboard';
 import { TopBar } from './TopBar';
 import { Hero } from './Hero';
+import { DayStrip } from './DayStrip';
+import { Workouts } from './Workouts';
 import { BodyClock } from './BodyClock';
 import { SleepPanel } from './SleepPanel';
 import { HeartPanel } from './HeartPanel';
@@ -138,7 +140,7 @@ export function Dashboard() {
         )}
 
         {!data && !error && (
-          <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] gap-10 items-center py-12" aria-busy="true">
+          <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] gap-10 items-center py-12" aria-busy="true">
             <div className="space-y-4">
               <div className="h-16 w-3/4 rounded-2xl bg-surface animate-pulse" />
               <div className="h-10 w-1/2 rounded-2xl bg-surface animate-pulse" />
@@ -149,23 +151,25 @@ export function Dashboard() {
 
         {data && (
           <motion.main animate={{ opacity: loading ? 0.55 : 1 }} transition={{ duration: 0.25 }} className="space-y-6">
-            <section className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:grid-rows-[auto_1fr] gap-x-12 gap-y-10 py-8 lg:py-12">
+            <section className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:grid-rows-[auto_1fr] gap-x-12 gap-y-6 py-4 lg:py-8">
               <div className="lg:col-start-1 lg:row-start-1 self-end">
                 <Hero data={data} onDate={setDate} onMetric={showMetric} part="date" />
+              </div>
+              <div className="lg:col-start-1 lg:row-start-2">
+                <Hero data={data} onDate={setDate} onMetric={showMetric} part="today" />
               </div>
               <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2 self-center">
                 <BodyClock data={data} nowMin={nowMin} />
               </div>
-              <div className="lg:col-start-1 lg:row-start-2">
-                <Hero data={data} onDate={setDate} onMetric={showMetric} part="vitals" />
-              </div>
             </section>
+
+            <DayStrip data={data} onDate={setDate} />
 
             {data.day.sleep ? (
               <SleepPanel
                 sleep={data.day.sleep}
                 avgNights={data.averages.sleepMinutes?.days}
-                title={data.date === data.today ? 'Last night' : `The night before ${new Date(`${data.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`}
+                title={data.date === data.today ? 'Last night' : `The night before ${new Date(`${data.date}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`}
               />
             ) : data.date !== data.today ? (
               <section className="panel p-6 sm:p-8">
@@ -173,6 +177,13 @@ export function Dashboard() {
                 <p className="mt-1 text-ink-2">The band didn’t record a night’s sleep ending on this day.</p>
               </section>
             ) : null}
+
+            <Workouts exercises={data.day.exercises} isToday={data.date === data.today} />
+
+            <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2 gap-6 items-start">
+              <ActivityPanel data={data} />
+              <CoachCard data={data} onAsk={openCoach} />
+            </div>
 
             <HeartPanel
               date={data.date}
@@ -182,6 +193,11 @@ export function Dashboard() {
               sleep={data.day.sleep}
               exercises={data.day.exercises}
             />
+
+            <section className="panel p-6 sm:p-8">
+              <h2 className="font-display text-2xl font-semibold tracking-tight mb-4">Overnight readings</h2>
+              <Hero data={data} onDate={setDate} onMetric={showMetric} part="vitals" />
+            </section>
 
             <TrendsPanel
               data={data}
@@ -193,11 +209,6 @@ export function Dashboard() {
                 window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
               }}
             />
-
-            <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2 gap-6 items-start">
-              <ActivityPanel data={data} />
-              <CoachCard data={data} onAsk={openCoach} />
-            </div>
           </motion.main>
         )}
 
@@ -211,7 +222,7 @@ export function Dashboard() {
         <footer className="mt-10 pb-20 text-[13px] text-muted flex flex-wrap justify-between gap-2">
           <span>
             Everything here was recorded by your {data?.device?.name ?? 'Fitbit band'}
-            {data?.bandSince && ` since ${new Date(`${data.bandSince}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`}, read through Google Health
+            {data?.bandSince && ` since ${new Date(`${data.bandSince}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`}, read through Google Health
             {data && ` in ${data.timeZone.replace('_', ' ')} time`}.
           </span>
           {data && data.trends.length > 1 && <span>Use ← and → to move between days.</span>}

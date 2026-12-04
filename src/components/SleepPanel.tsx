@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { SleepStageInterval, SleepSummary } from '../types/dashboard';
-import { dur, toMin } from '../lib/format';
+import { dur, t12, toMin } from '../lib/format';
 import { STAGE_COLOR, STAGE_NAME } from './BodyClock';
 import { STAGE_HINT } from './explain';
 
@@ -31,7 +31,7 @@ export function SleepPanel({ sleep, avgNights, title }: { sleep: SleepSummary; a
   const ticks: { x: number; label: string }[] = [];
   for (let m = Math.ceil(start / 60) * 60; m - start <= total; m += 60) {
     const x = ((m - start) / total) * 100;
-    if (x > 4 && x < 96) ticks.push({ x, label: String(Math.floor(m / 60) % 24).padStart(2, '0') + ':00' });
+    if (x > 4 && x < 96) ticks.push({ x, label: t12(`${Math.floor(m / 60) % 24}:00`, true) });
   }
 
   const totals = [
@@ -50,12 +50,12 @@ export function SleepPanel({ sleep, avgNights, title }: { sleep: SleepSummary; a
         <div>
           <h2 className="font-display text-2xl font-semibold tracking-tight">{title}</h2>
           <p className="mt-1 text-ink-2">
-            Asleep {dur(sleep.totalSleepMinutes)} between {sleep.bedtime} and {sleep.wakeTime}, {sleep.efficiency}% of your time in bed.
-            {avgNights ? ` That's ${dur(Math.abs(diff))} ${diff >= 0 ? 'more' : 'less'} than your ${avgNights}-night average.` : ''}
+            {dur(sleep.totalSleepMinutes)}, {t12(sleep.bedtime)} – {t12(sleep.wakeTime)} · {sleep.efficiency}% efficient
+            {avgNights ? ` · ${diff >= 0 ? '+' : '−'}${dur(Math.abs(diff))} vs usual` : ''}
           </p>
         </div>
         <p className="text-sm text-muted min-h-5" aria-live="polite">
-          {h ? `${STAGE_NAME[h.s.stage]}, ${h.s.startTime}–${h.s.endTime} (${dur(h.s.durationMinutes)})` : `${sleep.restlessEventsCount} short awakenings`}
+          {h ? `${STAGE_NAME[h.s.stage]}, ${t12(h.s.startTime)} – ${t12(h.s.endTime)} (${dur(h.s.durationMinutes)})` : `${sleep.restlessEventsCount} short awakenings`}
         </p>
       </div>
 

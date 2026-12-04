@@ -3,9 +3,9 @@
 import { useCallback } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { DashboardData, TrendPoint } from '../types/dashboard';
-import { ago, relativeDay, shiftDate, shortDate, signed, tempDelta } from '../lib/format';
+import { ago, dur, readiness, relativeDay, shiftDate, shortDate, signed, tempDelta } from '../lib/format';
+import { STAGE_COLOR, STAGE_NAME } from './BodyClock';
 import { CountUp } from './CountUp';
-import { DayStrip } from './DayStrip';
 import type { TrendKey } from './TrendsPanel';
 import { EXPLAIN } from './explain';
 
@@ -13,7 +13,7 @@ interface Props {
   data: DashboardData;
   onDate: (d: string) => void;
   onMetric: (k: TrendKey) => void;
-  part: 'date' | 'vitals'; // rendered separately so the dial can sit between them on phones
+  part: 'date' | 'today' | 'vitals'; // rendered separately: the dial sits between date and today on phones, vitals go further down
 }
 
 interface Vital {
@@ -56,8 +56,8 @@ export function Hero({ data, onDate, onMetric, part }: Props) {
   const d = data.day;
   const a = data.averages;
   const t = data.units.temperature;
-  const weekday = new Date(`${data.date}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
-  const dayMonth = new Date(`${data.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const weekday = new Date(`${data.date}T00:00:00Z`).toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' });
+  const dayMonth = new Date(`${data.date}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
   const int = useCallback((v: number) => Math.round(v).toString(), []);
   const one = useCallback((v: number) => v.toFixed(1), []);
@@ -84,11 +84,61 @@ export function Hero({ data, onDate, onMetric, part }: Props) {
             </h1>
           </motion.div>
         </AnimatePresence>
-        <div className="mt-6">
-          <DayStrip data={data} onDate={onDate} />
-        </div>
       </div>
     );
+
+  if (part === 'today') {
+    const sl = d.sleep;
+    const score = readiness({ hrv: d.hrv, restingHr: d.restingHr, sleepMinutes: sl?.totalSleepMinutes ?? null }, { hrv: a.hrv?.value, restingHr: a.restingHr?.value });
+    const word = score == null ? '' : score >= 80 ? 'Ready to push' : score >= 60 ? 'Steady day' : 'Take it easy';
+    const R = 34, CIRC = 2 * Math.PI * R;
+    const sleepNote = sl && a.sleepMinutes ? sl.totalSleepMinutes - a.sleepMinutes.value : null;
+    return (
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <div title="Vitalis estimate from HRV, resting heart rate and sleep against your usual. Not a Fitbit score." className="panel p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-5">
+          <svg viewBox="0 0 80 80" className="w-12 h-12 sm:w-20 sm:h-20 shrink-0 -rotate-90" aria-hidden>
+            <circle cx="40" cy="40" r={R} fill="none" stroke="var(--surface-2)" strokeWidth="7" />
+            {score != null && (
+              <motion.circle
+                key={data.date}
+                cx="40" cy="40" r={R} fill="none" stroke="var(--move)" strokeWidth="7" strokeLinecap="round" strokeDasharray={CIRC}
+                initial={{ strokeDashoffset: CIRC }} animate={{ strokeDashoffset: CIRC * (1 - score / 100) }} transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              />
+            )}
+          </svg>
+          <div className="min-w-0">
+            <p className="text-sm text-ink-2">Readiness</p>
+            <p className="flex items-baseline gap-1.5">
+              <span className="fig text-[2rem] sm:text-[2.5rem] leading-none font-semibold text-ink">{score == null ? '–' : <CountUp value={score} format={int} delay={0.2} />}</span>
+              {score != null && <span className="text-sm text-muted">/ 100</span>}
+            </p>
+            <p className="mt-1 text-[13px] text-ink-2">{score == null ? 'Needs last night’s readings' : word}</p>
+          </div>
+        </div>
+
+        <button onClick={() => onMetric('sleepMinutes')} title="Show sleep over time" className="panel p-4 sm:p-5 text-left hover:-translate-y-0.5 transition-transform">
+          <p className="text-sm text-ink-2">Sleep</p>
+          <p className="fig text-[2rem] sm:text-[2.5rem] leading-none font-semibold text-ink mt-1">{sl ? <CountUp value={sl.totalSleepMinutes} format={dur} delay={0.2} /> : '–'}</p>
+          {sl ? (
+            <>
+              <div className="mt-3 flex h-2 rounded-full overflow-hidden" role="img" aria-label={(['deep', 'light', 'rem', 'wake'] as const).map((k) => `${STAGE_NAME[k]} ${dur(sl[k === 'wake' ? 'wakeMinutes' : (`${k}Minutes` as const)])}`).join(', ')}>
+                {(['deep', 'light', 'rem', 'wake'] as const).map((k) => (
+                  <span key={k} style={{ flexGrow: sl[k === 'wake' ? 'wakeMinutes' : (`${k}Minutes` as const)], background: STAGE_COLOR[k] }} />
+                ))}
+              </div>
+              {sleepNote != null && (
+                <p className={`mt-2 text-[13px] ${Math.abs(sleepNote) < 15 ? 'text-muted' : sleepNote > 0 ? 'text-move' : 'text-heart'}`}>
+                  {Math.abs(sleepNote) < 15 ? 'About usual' : `${sleepNote > 0 ? '+' : '−'}${dur(Math.abs(sleepNote))} vs usual`}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="mt-2 text-[13px] text-ink-2">{data.date === data.today ? 'Arrives after you wake up and your band syncs.' : 'No sleep recorded that night.'}</p>
+          )}
+        </button>
+      </div>
+    );
+  }
 
   const vitals: Vital[] = [
     { key: 'restingHr', name: 'Resting heart rate', value: d.restingHr, format: int, unit: 'bpm', color: 'var(--heart)', ...compare(d.restingHr, a.restingHr, false) },
@@ -113,7 +163,7 @@ export function Hero({ data, onDate, onMetric, part }: Props) {
     const canGoBack = data.trends.some((r) => r.date === yesterday);
     const isToday = data.date === data.today;
     return (
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="panel p-6 sm:p-7 max-w-xl">
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl">
         <div className="flex items-center gap-3">
           <span className="relative flex w-3 h-3" aria-hidden>
             {isToday && <span className="absolute inset-0 rounded-full bg-sleep opacity-60 animate-ping" />}
@@ -141,7 +191,7 @@ export function Hero({ data, onDate, onMetric, part }: Props) {
         <li key={v.key} className="flex">
           <button
             onClick={() => onMetric(v.key)}
-            title={`Show ${v.name.toLowerCase()} over time`}
+            title={`${EXPLAIN[v.key].short} Click to see it over time.`}
             className="group relative w-full text-left rounded-2xl px-3 py-3 pl-6 hover:bg-surface transition-colors"
           >
             <span className="absolute left-3 top-4 bottom-4 w-[3px] rounded-full transition-all group-hover:top-3 group-hover:bottom-3" style={{ background: v.color }} />
@@ -164,7 +214,6 @@ export function Hero({ data, onDate, onMetric, part }: Props) {
               )}
               <Spark rows={data.trends} k={v.key} date={data.date} color={v.color} />
             </span>
-            <span className="block mt-1.5 text-[13px] leading-snug text-ink-2">{EXPLAIN[v.key].short}</span>
             {v.note && <span className={`block mt-1 text-[13px] ${v.good === true ? 'text-move' : v.good === false ? 'text-heart' : 'text-muted'}`}>{v.note}</span>}
           </button>
         </li>

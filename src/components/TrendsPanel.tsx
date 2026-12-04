@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { DashboardData } from '../types/dashboard';
-import { dur, shortDate, signed, tempDelta } from '../lib/format';
+import { dur, num, shortDate, signed, tempDelta } from '../lib/format';
 import { EXPLAIN } from './explain';
 
 export type TrendKey = 'sleepMinutes' | 'restingHr' | 'hrv' | 'steps' | 'azm' | 'spo2' | 'respRate' | 'skinTempDevC';
@@ -32,7 +32,7 @@ export function TrendsPanel({ data, metric: key, onMetric: setKey, onDate }: Pro
     { key: 'sleepMinutes', name: 'Sleep', color: 'var(--sleep)', bars: true, fmt: dur },
     { key: 'restingHr', name: 'Resting heart rate', color: 'var(--heart)', bars: false, fmt: (v) => `${Math.round(v)} bpm` },
     { key: 'hrv', name: 'HRV', color: 'var(--rem)', bars: false, fmt: (v) => `${Math.round(v)} ms` },
-    { key: 'steps', name: 'Steps', color: 'var(--move)', bars: true, fmt: (v) => Math.round(v).toLocaleString() },
+    { key: 'steps', name: 'Steps', color: 'var(--move)', bars: true, fmt: num },
     { key: 'azm', name: 'Zone minutes', color: 'var(--awake)', bars: true, fmt: (v) => `${Math.round(v)} min` },
     { key: 'spo2', name: 'Blood oxygen', color: 'var(--breath)', bars: false, fmt: (v) => `${v.toFixed(1)}%` },
     { key: 'respRate', name: 'Breathing', color: 'var(--breath)', bars: false, fmt: (v) => `${v.toFixed(1)}/min` },
